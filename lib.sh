@@ -273,6 +273,36 @@ detect_ssh_port() {
     return 0
 }
 
+# is_project_file PATH
+# True when PATH holds what its name says: a shell script starts with a
+# shebang, a JSON profile with a brace, anything else is non-empty. An error
+# page saved under the file's name fails this check.
+is_project_file() {
+    case "$1" in
+        *.sh)   head -n 1 "$1" 2>/dev/null | grep -q '^#!' ;;
+        *.json) head -c 1 "$1" 2>/dev/null | grep -q '{' ;;
+        *)      [ -s "$1" ] ;;
+    esac
+}
+
+# fetch_from_mirror FILENAME DEST
+# Downloads FILENAME from the project mirror to DEST with curl, or wget where
+# curl is absent. An HTTP error fails the download instead of saving the
+# error page, and a reply that is not the file is removed.
+fetch_from_mirror() {
+    local file="$1" dest="$2" ok=1
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 2 -o "$dest" "$EASYCPANEL_MIRROR/$file" || ok=0
+    else
+        wget -q -O "$dest" "$EASYCPANEL_MIRROR/$file" || ok=0
+    fi
+    if [ "$ok" -eq 0 ] || ! is_project_file "$dest"; then
+        rm -f "$dest"
+        return 1
+    fi
+    return 0
+}
+
 # download_verified FILENAME [SHA256]
 # Downloads FILENAME from the project mirror into the current directory.
 # When a SHA256 is given the file is verified and removed on mismatch.
@@ -280,7 +310,7 @@ download_verified() {
     local file="$1"
     local sha="${2:-}"
     rm -f "$file"
-    if ! wget -q "$EASYCPANEL_MIRROR/$file"; then
+    if ! fetch_from_mirror "$file" "$file"; then
         error_msg "Download failed: $EASYCPANEL_MIRROR/$file"
         return 1
     fi

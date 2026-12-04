@@ -4,8 +4,13 @@
 # live in lib.sh. If this script was downloaded standalone, lib.sh is
 # fetched from the project mirror first.
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-if [ ! -f "$SCRIPT_DIR/lib.sh" ]; then
-    wget -q -O "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" || rm -f "$SCRIPT_DIR/lib.sh"
+# A lib.sh that is missing, or that holds an error page instead of the
+# library, is fetched again. curl -f fails on an HTTP error instead of saving
+# the error page; wget is used where curl is absent.
+if ! head -n 1 "$SCRIPT_DIR/lib.sh" 2>/dev/null | grep -q '^#!'; then
+    curl -fsSL -o "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" 2>/dev/null \
+        || wget -q -O "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" 2>/dev/null
+    head -n 1 "$SCRIPT_DIR/lib.sh" 2>/dev/null | grep -q '^#!' || rm -f "$SCRIPT_DIR/lib.sh"
 fi
 if [ ! -f "$SCRIPT_DIR/lib.sh" ]; then
     echo "FATAL: lib.sh is missing and could not be downloaded from the project mirror."

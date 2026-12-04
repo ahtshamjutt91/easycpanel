@@ -4,8 +4,13 @@
 # live in lib.sh. If this script was downloaded standalone, lib.sh is
 # fetched from the project mirror first.
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-if [ ! -f "$SCRIPT_DIR/lib.sh" ]; then
-    wget -q -O "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" || rm -f "$SCRIPT_DIR/lib.sh"
+# A lib.sh that is missing, or that holds an error page instead of the
+# library, is fetched again. curl -f fails on an HTTP error instead of saving
+# the error page; wget is used where curl is absent.
+if ! head -n 1 "$SCRIPT_DIR/lib.sh" 2>/dev/null | grep -q '^#!'; then
+    curl -fsSL -o "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" 2>/dev/null \
+        || wget -q -O "$SCRIPT_DIR/lib.sh" "https://script.ahtshamjutt.com/easycpanel/lib.sh" 2>/dev/null
+    head -n 1 "$SCRIPT_DIR/lib.sh" 2>/dev/null | grep -q '^#!' || rm -f "$SCRIPT_DIR/lib.sh"
 fi
 if [ ! -f "$SCRIPT_DIR/lib.sh" ]; then
     echo "FATAL: lib.sh is missing and could not be downloaded from the project mirror."
@@ -21,10 +26,9 @@ REQUIRED_FILES=(fresh-install.sh fresh-install-apache.sh fresh-install-nginx.sh
     revert-optimization.sh login-info.sh
     event-php-fpm-almalinux8.json event-php-fpm-almalinux9.json)
 for req in "${REQUIRED_FILES[@]}"; do
-    if [ ! -f "$SCRIPT_DIR/$req" ]; then
+    if ! is_project_file "$SCRIPT_DIR/$req"; then
         echo -e "${YELLOW}Fetching $req from the project mirror...${NC}"
-        if ! wget -q -O "$SCRIPT_DIR/$req" "https://script.ahtshamjutt.com/easycpanel/$req"; then
-            rm -f "$SCRIPT_DIR/$req"
+        if ! fetch_from_mirror "$req" "$SCRIPT_DIR/$req"; then
             echo -e "${RED}✗${NC} Could not download $req from the project mirror."
             exit 1
         fi

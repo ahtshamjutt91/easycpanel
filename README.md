@@ -32,7 +32,7 @@ EasycPanel is the ultimate, free, one-click solution for installing, configuring
 Run this single command on your server:
 
 ```bash
-curl -O https://ahtshamjutt.com/cpanel-script/cPanel-v4.sh && chmod +x cPanel-v4.sh && sh cPanel-v4.sh
+curl -fsSLO https://script.ahtshamjutt.com/easycpanel/cPanel-v4.sh && bash cPanel-v4.sh
 ```
 
 ### From Repository
@@ -40,7 +40,7 @@ Clone and run:
 
 ```bash
 git clone https://github.com/ahtshamjutt91/easycpanel.git
-cd easycpanel && chmod +x cPanel-v4.sh && sh cPanel-v4.sh
+cd easycpanel && bash cPanel-v4.sh
 ```
 
 ## What's New in Version 4.1
