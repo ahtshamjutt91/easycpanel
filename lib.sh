@@ -233,12 +233,12 @@ detect_os() {
                 # For AlmaLinux/CloudLinux 8
                 PHP_VERSIONS=("ea-php74" "ea-php80" "ea-php81" "ea-php82" "ea-php83" "ea-php84")
                 IMAGICK_COMPATIBLE=("ea-php74" "ea-php80" "ea-php81" "ea-php82")
-                DEFAULT_PHP="ea-php83"
+                DEFAULT_PHP="ea-php84"
             elif [[ "$MAJOR_VERSION" == "9" ]]; then
                 # For AlmaLinux/CloudLinux 9
                 PHP_VERSIONS=("ea-php80" "ea-php81" "ea-php82" "ea-php83" "ea-php84")
                 IMAGICK_COMPATIBLE=("ea-php80" "ea-php81" "ea-php82")
-                DEFAULT_PHP="ea-php83"
+                DEFAULT_PHP="ea-php84"
             else
                 error_msg "Unsupported version: $OS_NAME $VERSION_ID"
                 exit 1
