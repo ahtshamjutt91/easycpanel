@@ -66,7 +66,7 @@ cd easycpanel && bash cPanel-v4.sh
   PHP 8.5), the scripts detect and install it with the full extension set (bcmath, curl,
   gd, mbstring, memcached, mysqlnd, opcache, soap, zip and more) — skipped gracefully on
   servers where it is not yet available
-- **Default PHP raised to 8.3** for new installations
+- **Default PHP raised to 8.4** for new installations
 
 ### Mail Security & Deliverability (New)
 - **Outbound spam containment**: Direct port-25 sending is blocked at the firewall so every
@@ -183,7 +183,7 @@ If EasycPanel has helped you, please consider supporting ongoing development and
   checks (RAM/domain/account limits), guided port-offset installation with rollback,
   LSCache deployment, HTTP/3 firewall setup and WebAdmin hardening
 - Added automatic installation of the newest stable PHP version with the full extension
-  set as soon as cPanel publishes it; raised the default PHP version to 8.3
+  set as soon as cPanel publishes it; raised the default PHP version to 8.4
 - Quick-install now bootstraps all companion files automatically when only cPanel-v4.sh
   was downloaded
 - Fixed MySQL/MariaDB startup failures caused by socket, pid-file and datadir overrides in
